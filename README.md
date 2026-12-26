@@ -10,6 +10,10 @@ Slip between five animal masks. Choose a permanent bond or keep borrowing runes 
 
 Choose one mask per gate. Its two runes and the trace from your previous mask cover matching symbols. Each missing rune costs one life. You must finish with at least one life.
 
+The runes above the doors show what this gate requires. Your trace or permanent bond lights matching runes as soon as you arrive. Each lit rune has a check mark. When every rune is lit, light shines through the doors and the crossing costs no life.
+
+Hold a mask until **Preview only** appears, then lift your finger to leave the gate unchanged. Hovering or tabbing to a mask also previews the match. Tap, click or press Enter to wear it. The last gate stays visible on the results screen with the trace you used to cross it.
+
 ### Borrow a trace
 
 The first rune printed on a mask stays for exactly one more gate, replacing the previous trace. A trace survives even if its mask breaks. Duplicate symbols offer no extra protection.
@@ -52,3 +56,5 @@ Anything merged into `main` is tested, built and published at <https://hamorjosh
 
 1. Serve the production build with `npm run preview` and open it on localhost. Service workers also work over HTTPS. Wait for the first installation.
 2. Start the guide, reload partway through and complete it. Try undo in practice. A practice win should leave the challenge count unchanged.
+3. In the guide, wear Stag, then Fox. At gate three, Sun should already be lit. Hold Owl until Tide and Leaf light up. Release and verify that Sun alone stays lit, with no change to life or Owl's uses.
+4. Tap Owl to continue. Bind Leaf at gate six and finish the guide. The final gate should show Sun from Lynx and Leaf from the bond, including after a reload.

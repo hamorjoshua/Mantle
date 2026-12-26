@@ -13,10 +13,12 @@ import {
   pair,
   missing,
 } from './rules.ts'
-import { box, stat, small, cap, option, between, table } from './ui.ts'
+import { gate, glyph } from './gate.ts'
+import { box, small, cap, option, between, table } from './ui.ts'
 
 export const labels = { unitSuffix: '', journal: 'Passage', reference: 'Gates', win: 'Beyond the veil' }
-export const extraRules = ''
+export const extraRules =
+  '<h3>Read the gate</h3><p>Your trace lights any matching rune above the doors. Hold a mask until “Preview only” appears. Check marks show which runes it covers together with your trace. Release to keep your turn. A quick tap wears the mask. With a keyboard, tab to a mask to preview it and press Enter to wear it.</p>'
 export const progress = (s: State) => 'Gate ' + s.t + ' / ' + limit
 const actionName = (_: State, a: number) =>
   masks[maskOf(a)]! + (binds(a) ? ' · Bound ' + runes[maskOf(a)] : '')
@@ -28,49 +30,17 @@ const summary = (s: State, a: number, u: State) =>
   ' lost · ' +
   u.life +
   ' life left'
-const glyphs = [
-  'M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
-  'M2 9q5-6 10 0t10 0M2 15q5-6 10 0t10 0',
-  'M4 20L15 9M6 18Q1 5 20 4Q20 22 6 18',
-  'M15 3A9 9 0 1 0 21 15Q9 19 15 3Z',
-  'M12 22Q1 20 7 9L10 12Q15 6 12 2C25 14 20 22 12 22Z',
-]
-const rune = (i: number) =>
-  '<span class="rune r' +
-  i +
-  '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
-  glyphs[i] +
-  '"/></svg>' +
-  runes[i] +
-  '</span>'
+const rune = (i: number) => `<span class="rune r${i}">${glyph(i)}${runes[i]}</span>`
 const symbols = (ids: number[]) => box(ids.map(rune).join(''), 'symbols')
-const life = (s: State) =>
-  box(
-    box(
-      stat('Life', s.life, s.c.life) +
-        box(
-          cap(s.bound >= 0 ? 'Bound forever' : 'Trace') +
-            (s.trace === -1 ? small('None') : symbols([s.trace])),
-          'trace',
-        ),
-      'stats',
-    ),
-  )
 export function board(s: State, target?: Action) {
   const next = s.c.gates[s.t]
+  const hint = s.bound >= 0 ? runes[s.bound] + ' stays bound' : s.t < 9 ? 'Bind on last use' : 'No new bonds'
   return (
-    life(s) +
+    box(gate(s), 'gate-stage') +
     box(
-      between(cap('Gate ' + s.t), symbols(s.c.gates[s.t - 1]!)) +
-        (next ? between(cap('Next'), symbols(next)) : ''),
-      'callout',
-    ) +
-    cap(
-      s.bound >= 0
-        ? 'Bond sealed · ' + runes[s.bound] + ' stays'
-        : s.t < 9
-          ? 'Bind on a mask’s last use'
-          : 'No new bond · Final gates',
+      (next ? cap('Next') + symbols(next) : cap('Last gate')) +
+        '<span class="preview-hint">Hold to preview</span>',
+      'forecast',
     ) +
     box(
       masks
@@ -101,7 +71,8 @@ export function board(s: State, target?: Action) {
         })
         .join(''),
       'grid',
-    )
+    ) +
+    box(cap(hint), 'bond-note')
   )
 }
 export function reference(s: State) {
@@ -125,7 +96,6 @@ export function result(s: State) {
           (s.bound < 0
             ? 'Try carrying a different rune.'
             : 'Your bond with ' + runes[s.bound] + ' stopped new traces. Try a different bond or stay free.'),
-    details: life(s),
   }
 }
 

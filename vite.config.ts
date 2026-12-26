@@ -4,11 +4,11 @@ import { frame } from './src/frame/plugin.ts'
 export default defineConfig({
   plugins: [
     frame({
-      name: 'The Parasite',
+      name: 'The Masquerade',
       shortName: 'Mantle',
-      description: 'A wandering spirit that borrows powers from masks.',
-      bar: '#65335d',
-      paper: '#f6edf3',
+      description: 'You see the rival’s masks. Only the rival sees yours.',
+      bar: '#714563',
+      paper: '#faf9f5',
     }),
   ],
 })

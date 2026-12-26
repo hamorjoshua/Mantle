@@ -7,8 +7,8 @@ export default defineConfig({
       name: 'The Parasite',
       shortName: 'Mantle',
       description: 'A wandering spirit that borrows powers from masks.',
-      bar: '#714563',
-      paper: '#faf9f5',
+      bar: '#65335d',
+      paper: '#f6edf3',
     }),
   ],
 })

@@ -1,7 +1,9 @@
 import { start } from './frame/start.ts'
 import './style.css'
+import './theme.css'
+import './play.css'
 import { name, id, title, unit, limit, cases, guide, goal, help, lessons, line, practice } from './content.ts'
-import { apply, type Action, type Scenario, type State } from './rules.ts'
+import { apply, canBind, masks, runes, missing, type Action, type Scenario, type State } from './rules.ts'
 import { board, progress, result, reference, history, labels, extraRules } from './board.ts'
 import { box, button, between, small, cap, modal, num } from './ui.ts'
 import { empty, feelings, key, logRun, replay, restore, same, type Save } from './save.ts'
@@ -57,15 +59,15 @@ function home() {
   const repeat = data.tutorial || current().path.length > 0
   const lesson = button(
     'guide',
-    data.tutorial ? 'Repeat guided game' : 'Start guided game　→',
+    data.tutorial ? 'Repeat guide' : 'Start guided game　→',
     '',
     repeat ? '' : 'primary',
   )
   const challenge = button('play', caseStatus(i) + ' case ' + num(i + 1) + '　→', i, repeat ? 'primary' : '')
   header.innerHTML = `<div class="top"><span class="brand">Small Hours <i>V</i></span>${button('rules', 'How to play')}</div>`
   main.innerHTML = `<div class="landing">
-   <div class="art" aria-hidden="true"></div>
-   <div class="intro">${cap(title)}<h1>${name}</h1><p>${goal}</p>
+   <div class="art"><h1>${name}</h1>${cap(title)}</div>
+   <div class="intro"><p>${goal}</p>
    <p class="meta">${limit} ${unit.toLowerCase()}s${labels.unitSuffix}　 ·　 ${cases.length} cases　 ·　 Solo</p>
    ${warningText()}
    <div class="menu">${repeat ? challenge + lesson : lesson + challenge}
@@ -77,14 +79,28 @@ function home() {
     'footnote',
   )
 }
+// The visible campaign can change without renumbering saved routes or exported cases.
+const opening = [1, 4, 5, 6, 10, 11, 12, 13, 14, 15, 17, 18].map((n) => n - 1)
+const chapter = cases.map((_, i) => i).slice(24)
+const archive = cases
+  .map((_, i) => i)
+  .slice(0, 24)
+  .filter((i) => !opening.includes(i))
+const order = opening.concat(chapter, archive)
 function chooseCase() {
   const tiles = cases.map((_, i) => {
     const r = data.records[i]!
     const state = r.won ? 'Solved' : !r.path.length ? 'New' : caseStatus(i) === 'Review' ? 'Retry' : 'Resume'
     return button('play', num(i + 1) + small(state), i, r.won ? 'solved' : r.path.length ? 'started' : '')
   })
-  const groups = box(tiles.join(''), 'tiles')
-  modal('Casebook', '<p>Play in any order. Each case keeps its own place.</p>' + groups)
+  const group = (title: string, text: string, ids: number[]) =>
+    '<h3>' + title + '</h3>' + box(text, 'chapter') + box(ids.map((i) => tiles[i]).join(''), 'tiles')
+  modal(
+    'Casebook',
+    group('I · First steps', 'Play in any order. Each case saves separately.', opening) +
+      group('II · The Pact', 'Some gates demand a bond. Others reward resisting it.', chapter) +
+      group('More cases', 'More puzzles from the original collection.', archive),
+  )
 }
 function workshop() {
   modal(
@@ -126,7 +142,12 @@ function ending(s: State) {
           : button('play', 'Go to case ' + num(data.index + 1), data.index, 'primary')
         : button('undo', 'Undo last move', '', 'primary')) + button('reset', 'Replay practice')
   } else {
-    const next = data.records.findIndex((r) => !r.won)
+    const sequence = chapter.includes(data.index)
+      ? chapter.concat(order)
+      : archive.includes(data.index)
+        ? archive.concat(order)
+        : order
+    const next = sequence.find((i) => !data.records[i]!.won) ?? -1
     if (win && next >= 0)
       buttons += button('play', 'Next unsolved · ' + num(next + 1) + '　→', next, 'primary')
     buttons += button('reset', win ? 'Play again' : 'Try again', '', win ? '' : 'primary')
@@ -186,7 +207,10 @@ function play() {
         : ''
   const width = ((s.t - Number(live)) * 100) / limit
   const heading = `<div class="mast"><h1>${name}</h1>${cap(turn)}<div class="meter"><i style="width:${width}%"></i></div></div>`
-  main.innerHTML = box(heading + warningText() + intro + (live ? board(s, target()) : ending(s)), 'page')
+  main.innerHTML = box(
+    heading + warningText() + intro + (live ? board(s, target()) : ending(s)),
+    'page' + (live && (isGuide || warm) ? ' training' : '') + (live ? ' live' : ''),
+  )
   const restart = warm
     ? button('undo', 'Undo', '', '', path().length <= practiceCase().prefix.length)
     : button('restart', 'Restart', '', '', !path().length)
@@ -292,7 +316,53 @@ document.addEventListener('click', (event) => {
       return workshop()
     case 'practice':
       return exercise(n)
-    case 'move':
+    case 'move': {
+      const state = position()
+      if (!canBind(state, n) || missing(state, n).length >= state.life) return commit(n)
+      const name = runes[n]!
+      const teach = target()
+      return modal(
+        'Bind ' + name + '?',
+        '<p>' +
+          masks[n] +
+          ' breaks after this gate. Either choice carries ' +
+          name +
+          ' through the next gate.</p>' +
+          box(
+            button(
+              'wear',
+              'Bind ' + name + small('Keep it through gate 10. No other trace can replace it.'),
+              n + 5,
+              'example' + (teach === n + 5 ? ' cue' : ''),
+              teach !== undefined && teach !== n + 5,
+            ) +
+              button(
+                'wear',
+                'Let go' + small('Carry it for one gate. Keep the bond open.'),
+                n,
+                'example' + (teach === n ? ' cue' : ''),
+                teach !== undefined && teach !== n,
+              ),
+            'menu',
+          ) +
+          '<h3>Gates still ahead</h3>' +
+          state.c.gates
+            .slice(state.t)
+            .map((gate, i) =>
+              box(
+                between(
+                  cap('Gate ' + (state.t + i + 1)),
+                  '<span>' +
+                    gate.map((k) => (k === n ? '<b>' + name + '</b>' : runes[k])).join(' · ') +
+                    '</span>',
+                ),
+                'upcoming',
+              ),
+            )
+            .join(''),
+      )
+    }
+    case 'wear':
       return commit(n)
     case 'undo':
       if (data.mode === 'practice' && path().length > practiceCase().prefix.length) {

@@ -7,6 +7,9 @@ import {
   limit,
   masks,
   runes,
+  binds,
+  maskOf,
+  canBind,
   pair,
   missing,
 } from './rules.ts'
@@ -15,7 +18,8 @@ import { box, stat, small, cap, option, between, table } from './ui.ts'
 export const labels = { unitSuffix: '', journal: 'Passage', reference: 'Gates', win: 'Beyond the veil' }
 export const extraRules = ''
 export const progress = (s: State) => 'Gate ' + s.t + ' / ' + limit
-const actionName = (_: State, a: number) => masks[a]!
+const actionName = (_: State, a: number) =>
+  masks[maskOf(a)]! + (binds(a) ? ' · Bound ' + runes[maskOf(a)] : '')
 const summary = (s: State, a: number, u: State) =>
   'Needed ' +
   s.c.gates[s.t - 1]!.map((i) => runes[i]).join(', ') +
@@ -44,7 +48,11 @@ const life = (s: State) =>
   box(
     box(
       stat('Life', s.life, s.c.life) +
-        box(cap('Trace') + (s.trace === -1 ? small('None') : symbols([s.trace])), 'trace'),
+        box(
+          cap(s.bound >= 0 ? 'Bound forever' : 'Trace') +
+            (s.trace === -1 ? small('None') : symbols([s.trace])),
+          'trace',
+        ),
       'stats',
     ),
   )
@@ -57,7 +65,13 @@ export function board(s: State, target?: Action) {
         (next ? between(cap('Next'), symbols(next)) : ''),
       'callout',
     ) +
-    cap('Wear a mask · First rune lingers') +
+    cap(
+      s.bound >= 0
+        ? 'Bond sealed · ' + runes[s.bound] + ' stays'
+        : s.t < 9
+          ? 'Bind on a mask’s last use'
+          : 'No new bond · Final gates',
+    ) +
     box(
       masks
         .map((m, i) => {
@@ -66,14 +80,21 @@ export function board(s: State, target?: Action) {
           const info = off ? 'Broken' : loss ? '−' + loss + ' life' : 'Safe'
           return option(
             i,
-            between('<strong>' + m + '</strong>', cap(s.charges[i] + ' left')) +
-              symbols(pair(i)) +
-              '<b class="' +
-              (loss && !off ? 'danger' : 'reward') +
-              '">' +
-              info +
-              '</b>',
-            target,
+            '<i class="token t' +
+              i +
+              '" aria-hidden="true"></i>' +
+              box(
+                between('<strong>' + m + '</strong>', cap(off ? '' : s.charges[i] + ' left')) +
+                  symbols(pair(i)) +
+                  '<b class="' +
+                  (loss && !off ? 'danger' : 'reward') +
+                  '">' +
+                  info +
+                  '</b>' +
+                  (canBind(s, i) && loss < s.life ? '<small>Bind ' + runes[i] + '?</small>' : ''),
+                'mask-text',
+              ),
+            target === undefined ? undefined : maskOf(target),
             off,
             'pick mask',
           )
@@ -85,7 +106,7 @@ export function board(s: State, target?: Action) {
 }
 export function reference(s: State) {
   return (
-    '<p>The first rune of a mask joins you at the next gate, even when the mask breaks.</p>' +
+    '<p>A broken mask leaves its lead rune for one gate. Binding that rune keeps it forever and blocks future traces. Only one bond is possible, on gates 2–8.</p>' +
     table(
       ['Gate', 'Required runes'],
       s.c.gates.map((g, i) => [i + 1, symbols(g)]),
@@ -98,7 +119,12 @@ export function result(s: State) {
     reason:
       s.status === 'won'
         ? 'The ten gates close behind you. Even without a mask, you can still feel the wind.'
-        : 'Gate ' + s.t + ' took your last life. Try carrying a different rune from the previous gate.',
+        : 'Gate ' +
+          s.t +
+          ' took your last life. ' +
+          (s.bound < 0
+            ? 'Try carrying a different rune.'
+            : 'Your bond with ' + runes[s.bound] + ' stopped new traces. Try a different bond or stay free.'),
     details: life(s),
   }
 }

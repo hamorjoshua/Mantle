@@ -38,6 +38,10 @@ const outcomes = ['lost', 'won', 'abandoned']
 export function restore(raw: string | null): Save {
   if (!raw) return empty()
   const data: Save = JSON.parse(raw)
+  // Chapters only append new entries. Keep in-progress routes, history and ratings.
+  if (Array.isArray(data?.records) && data.records.length === 24) {
+    data.records.push(...empty().records.slice(24))
+  }
   if (
     typeof data.tutorial !== 'boolean' ||
     !count(data.index) ||
@@ -81,6 +85,10 @@ export function restore(raw: string | null): Save {
     if (item.outcome !== (status === 'live' ? 'abandoned' : status)) throw Error('Invalid outcome')
   }
   if (data.mode === 'guide') {
+    // Earlier lessons stopped at the same choice but had no binding action.
+    const oldLesson = [2, 0, 1, 3, 4, 2, 3, 0, 1, 4]
+    if (data.training.length > 5 && same(data.training, oldLesson.slice(0, data.training.length)))
+      data.training = line.slice(0, 5)
     if (!same(data.training, line.slice(0, data.training.length))) throw Error('Invalid lesson')
     replay(guide, data.training)
   }

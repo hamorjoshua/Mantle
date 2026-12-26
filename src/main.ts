@@ -2,6 +2,8 @@ import { start } from './frame/start.ts'
 import './style.css'
 import './theme.css'
 import './play.css'
+import './gate.css'
+import { connectGate, gate, showCrossing } from './gate.ts'
 import { name, id, title, unit, limit, cases, guide, goal, help, lessons, line, practice } from './content.ts'
 import { apply, canBind, masks, runes, missing, type Action, type Scenario, type State } from './rules.ts'
 import { board, progress, result, reference, history, labels, extraRules } from './board.ts'
@@ -176,7 +178,6 @@ function ending(s: State) {
       cap(win ? '✦　Success' : 'Round complete') + '<h2>' + heading + '</h2><p>' + outro.reason + '</p>',
       'ending',
     ) +
-    outro.details +
     box(buttons + journal() + button('cases', 'Casebook', '', 'plain'), 'menu') +
     box(feedback, 'center')
   )
@@ -205,12 +206,12 @@ function play() {
       : live && warm
         ? box(cap('Practice · Undo available') + '<p>' + practiceCase().hint + '</p>', 'coach')
         : ''
-  const width = ((s.t - Number(live)) * 100) / limit
-  const heading = `<div class="mast"><h1>${name}</h1>${cap(turn)}<div class="meter"><i style="width:${width}%"></i></div></div>`
+  const heading = live ? '' : gate(replay(scenario(), path().slice(0, -1)), path().at(-1), s)
   main.innerHTML = box(
     heading + warningText() + intro + (live ? board(s, target()) : ending(s)),
     'page' + (live && (isGuide || warm) ? ' training' : '') + (live ? ' live' : ''),
   )
+  if (live) connectGate(main, s)
   const restart = warm
     ? button('undo', 'Undo', '', '', path().length <= practiceCase().prefix.length)
     : button('restart', 'Restart', '', '', !path().length)
@@ -252,12 +253,14 @@ function reset() {
 }
 function commit(a: Action) {
   if (data.mode === 'guide' && !same(a, target())) return
-  const next = apply(position(), a)
+  const before = position()
+  const next = apply(before, a)
   path().push(a)
   if (data.mode === 'challenge' && next.status !== 'live') logRun(data, next.status)
   if (data.mode === 'guide' && next.status === 'won') data.tutorial = true
   if (data.mode === 'practice' && next.status === 'won') data.practiced[data.exercise] = true
   refresh()
+  if (next.status === 'live') showCrossing(main, before, a)
 }
 
 function playtest() {

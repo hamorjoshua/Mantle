@@ -1,0 +1,311 @@
+/* The illustration uses the space left after reserving all five touch targets. */
+.page.live {
+  --gutter: clamp(8px, 3.1cqw, 16px);
+  display: flex;
+  flex-direction: column;
+  height: min(100%, 960px);
+  gap: clamp(5px, 1.2cqh, 10px);
+  padding: 0 var(--gutter) 6px;
+}
+.live > * {
+  flex: none;
+}
+.live .gate-stage {
+  order: -2;
+  position: relative;
+  flex: 1 0 124px;
+  margin-inline: calc(-1 * var(--gutter));
+}
+.live .forecast {
+  order: -1;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.preview-hint {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.bond-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 6px;
+  text-align: center;
+}
+.bond-note::before,
+.bond-note::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+.training .bond-note {
+  display: none;
+}
+.live .mask {
+  min-height: clamp(44px, 10cqh - 2px, 80px);
+  align-content: center;
+  -webkit-touch-callout: none;
+}
+.live .mask.inspecting {
+  border-color: var(--bar);
+  background: #fff0cf;
+  box-shadow: inset 0 0 0 1px var(--bar);
+}
+@container (max-width: 360px) {
+  .live .forecast {
+    gap: 4px;
+  }
+  .preview-hint {
+    font-size: 11px;
+  }
+  .forecast .rune {
+    font-size: 11px;
+    padding: 1px 2px;
+  }
+}
+@container (max-height: 600px) {
+  .live .mask {
+    padding-block: 3px;
+  }
+  .live .mask-text {
+    gap: 1px;
+  }
+  .live .mask .rune {
+    padding-block: 0;
+  }
+  .bond-note {
+    padding: 0 6px;
+  }
+}
+.gate {
+  container-type: size;
+  color: #fff8e9;
+  background: #250e25;
+  isolation: isolate;
+  overflow: hidden;
+  text-shadow:
+    0 1px 4px #100617,
+    0 1px 1px #100617;
+  pointer-events: none;
+}
+.page > .gate {
+  position: relative;
+  height: clamp(145px, 26cqh, 245px);
+  border-radius: 12px;
+}
+.gate-stage .gate {
+  position: absolute;
+  inset: 0;
+}
+.gate::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: max(0px, 21cqh - 22px) 0 0;
+  background:
+    linear-gradient(#250e25, #250e254a 25%, transparent 46%, transparent 72%, #1f0c20c4 90%, #1f0c20),
+    var(--spill, linear-gradient(transparent, transparent)),
+    url(./art/gate.webp) center bottom / max(100%, 179cqh) 100%;
+}
+.gate[data-safe='true'] {
+  --spill: radial-gradient(ellipse 29% 10% at 50% 86%, #fff9cb 0%, #ffcf67a8 25%, transparent 100%);
+}
+.gate[data-safe='true']::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(50.5cqh - 13px);
+  bottom: calc(11.4cqh + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1.2%;
+  border-radius: 2px;
+  background: #ffffdf;
+  box-shadow:
+    0 0 8px 4px #ffe285,
+    0 0 27px 13px #ffb626c7,
+    0 0 40px 24px #ffd27c99;
+}
+.gate .cap {
+  display: block;
+  color: var(--light);
+  font-size: clamp(10px, 3cqw, 12px);
+  margin-bottom: 2px;
+}
+.vital,
+.carried {
+  position: absolute;
+  top: clamp(6px, 5cqh, 15px);
+  width: 19%;
+  text-align: center;
+}
+.vital {
+  left: 1%;
+}
+.carried {
+  right: 1%;
+}
+.vital strong {
+  display: block;
+  font-size: clamp(19px, 11cqh, 28px);
+  line-height: 1;
+}
+.vital .rail {
+  width: 70%;
+  margin: 4px auto 0;
+  height: 4px;
+  background-color: #fff4;
+}
+.vital .rail i {
+  background: #ffb9ac;
+}
+.carried b {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  font-size: clamp(12px, 3.8cqw, 16px);
+  min-height: 1.6em;
+}
+.gate svg {
+  width: 1.2em;
+  height: 1.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.seals {
+  position: absolute;
+  inset: clamp(6px, 5cqh, 16px) 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 4.5cqw, 25px);
+}
+.seal {
+  --size: min(14cqw, clamp(32px, 22cqh, 58px));
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  color: #fff2db;
+  background: none;
+  line-height: 1;
+  font-size: clamp(11px, 6.6cqh, 15px);
+}
+.seal.r0 {
+  --spark: #ffd14f;
+}
+.seal.r1 {
+  --spark: #65e2ff;
+}
+.seal.r2 {
+  --spark: #9dff8a;
+}
+.seal.r3 {
+  --spark: #d0a1ff;
+}
+.seal.r4 {
+  --spark: #ff9063;
+}
+.seal i {
+  display: grid;
+  position: relative;
+  place-content: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  border: 1.5px solid #dfb77b;
+  background: radial-gradient(#53264a, #250f2a 70%);
+  box-shadow:
+    inset 0 0 0 2px #281630,
+    inset 0 0 0 3px #d99a6066,
+    0 2px 5px #160519;
+}
+.seal svg {
+  width: calc(0.62 * var(--size));
+  height: calc(0.62 * var(--size));
+}
+.seal b {
+  text-shadow:
+    0 1px 3px #100215,
+    0 1px 4px #100215,
+    0 0 8px #100215;
+}
+.seal:not([data-source='unlit']) i {
+  background: radial-gradient(#fff8db, var(--spark) 70%);
+  color: #2b1330;
+  border-color: #fff4b6;
+  box-shadow:
+    0 0 7px var(--spark),
+    0 0 19px var(--spark),
+    inset 0 0 0 2px #2b133044;
+}
+.seal:not([data-source='unlit']) i::after {
+  content: '';
+  position: absolute;
+  width: 36%;
+  height: 36%;
+  bottom: -5%;
+  right: -7%;
+  background: #29102e;
+  border-radius: 50%;
+  border: 1px solid var(--spark);
+}
+.seal:not([data-source='unlit']) i::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: 2%;
+  bottom: 10%;
+  width: 17%;
+  height: 8%;
+  border: solid var(--spark);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+.crossing {
+  position: absolute;
+  inset: auto 4% clamp(6px, 3.8cqh, 12px);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: clamp(12px, 7cqh, 16px);
+  font-weight: 650;
+}
+.crossing h1 {
+  color: var(--light);
+  font-size: clamp(16px, 9cqh, 23px);
+  letter-spacing: 0.01em;
+}
+.crossing h1 span {
+  font-size: 0.75em;
+  color: #fff8e9;
+}
+.gate .meter {
+  height: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gate[data-safe='true']::after {
+    animation: unlock 220ms ease-out;
+  }
+  .seal[data-source='mask'] i {
+    animation: kindle 180ms ease-out;
+  }
+  @keyframes unlock {
+    from {
+      opacity: 0;
+      transform: translateX(-50%) scaleX(0.1);
+    }
+  }
+  @keyframes kindle {
+    from {
+      transform: scale(0.91);
+      box-shadow: none;
+    }
+  }
+}
